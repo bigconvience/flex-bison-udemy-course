@@ -1,15 +1,18 @@
 %{
 #include <stdio.h>
 #include "ast_node.h"
+#include "tac.h"
+#include "symbol_table.h"
 void yyerror(const char *s);
 extern int yylex(void);
+
+char *gen_tac(ASTNode *node);
 %}
 
 %code requires {
     #include "ast_node.h"
 }
 
-// Define semantic value union
 %union {
     double dval;
     ASTNode *node;
@@ -22,19 +25,34 @@ extern int yylex(void);
 %left '+' '-'
 %left '*' '/'
 
-%type <node> expr
+%type <node> expr stmt
 
 %%
-// Top‑level rule: parse one expression and evaluate
-line
-    : expr '\n' {
-        double res = eval_ast($1);
-        printf("AST Evaluation Result = %.2f\n", res);
+start
+    : start stmt
+    |
+    ;
+
+stmt
+    : ID '=' expr '\n' {
+        char *res = gen_tac($3);
+        emit(OP_ASSIGN, res, "", $1);
+        printf("=== Generated TAC ===\n");
+        print_tac();
+        free(res);
+        free_ast($3);
+        free_tac();
+    }
+    | expr '\n' {
+        char *res = gen_tac($1);
+        printf("=== Generated TAC ===\n");
+        print_tac();
+        free(res);
         free_ast($1);
+        free_tac();
     }
     ;
 
-// Expression rules that build AST nodes
 expr
     : NUMBER                { $$ = new_num_node($1); }
     | ID                    { $$ = new_id_node($1); }
@@ -51,7 +69,8 @@ void yyerror(const char *s) {
 }
 
 int main() {
-    printf("=== AST Expression Evaluator ===\n");
+    sym_init();
+    printf("=== TAC Generator Interpreter ===\n");
     yyparse();
     return 0;
 }
