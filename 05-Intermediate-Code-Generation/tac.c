@@ -6,12 +6,14 @@
 Quad *quad_list = NULL;
 static int temp_count = 0;
 
+// Generate a new temporary variable name
 char *new_temp(void) {
     char *buf = malloc(32);
     sprintf(buf, "t%d", temp_count++);
     return buf;
 }
 
+// Add a new TAC instruction to the list
 void emit(OpType op, const char *a1, const char *a2, const char *res) {
     Quad *q = malloc(sizeof(Quad));
     q->op = op;
@@ -20,15 +22,16 @@ void emit(OpType op, const char *a1, const char *a2, const char *res) {
     strcpy(q->res, res);
     q->next = NULL;
 
-    if (!quad_list) {
+    if (!quad_list)
         quad_list = q;
-    } else {
+    else {
         Quad *p = quad_list;
         while (p->next) p = p->next;
         p->next = q;
     }
 }
 
+// Print all TAC quads
 void print_tac(void) {
     Quad *p = quad_list;
     while (p) {
@@ -55,6 +58,7 @@ void print_tac(void) {
     }
 }
 
+// Free memory used by TAC list
 void free_tac(void) {
     Quad *p = quad_list;
     while (p) {

@@ -5,37 +5,38 @@
 %}
 
 %%
-    /* Match numeric literals */
+    /* Match floating-point and integer numbers */
 [0-9]+\.[0-9]+|[0-9]+ {
     yylval.dval = atof(yytext);
     return NUMBER;
 }
 
-    /* Match C‑style identifiers */
+    /* Match C-style identifiers (variables) */
 [a-zA-Z_][a-zA-Z0-9_]* {
     strcpy(yylval.id, yytext);
     return ID;
 }
 
-    /* Return operators and parentheses */
-[+\-*/()] {
+    /* Pass operators, parentheses, and equals sign directly */
+[+\-*/()=] {
     return yytext[0];
 }
 
-    /* Ignore spaces and tabs */
+    /* Ignore whitespace */
 [ \t] ;
 
-    /* Return newline to trigger processing */
+    /* Newline terminates a statement */
 \n {
     return '\n';
 }
 
-    /* Catch invalid characters */
+    /* Invalid character error */
 . {
     fprintf(stderr, "Invalid character\n");
 }
 %%
 
+// Required for Flex
 int yywrap() {
     return 1;
 }

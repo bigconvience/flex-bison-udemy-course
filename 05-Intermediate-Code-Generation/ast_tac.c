@@ -4,19 +4,25 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+// Convert AST to Three-Address Code
+// Returns the name of the result variable (temp or literal)
 char *gen_tac(ASTNode *node) {
     if (!node) return NULL;
 
     switch (node->type) {
+        // Numeric literal: return string representation
         case NUM_NODE: {
             char *buf = malloc(32);
             sprintf(buf, "%.2f", node->num_val);
             return buf;
         }
+        // Identifier: return variable name
         case ID_NODE:
             return strdup(node->id_name);
+        // Operator node: generate TAC for left and right children
         case OP_NODE: {
-            // === CONSTANT FOLDING OPTIMIZATION ===
+            // ---------------- CONSTANT FOLDING ----------------
+            // Optimization: compute constant values at compile time
             if (node->left->type == NUM_NODE && node->right->type == NUM_NODE) {
                 double v1 = node->left->num_val;
                 double v2 = node->right->num_val;
@@ -33,11 +39,13 @@ char *gen_tac(ASTNode *node) {
                 return buf;
             }
 
+            // Generate TAC for left and right subexpressions
             char *l = gen_tac(node->left);
             char *r = gen_tac(node->right);
             char *t = new_temp();
             OpType opt;
 
+            // Map AST operator to TAC operator
             switch (node->op) {
                 case '+': opt = OP_PLUS; break;
                 case '-': opt = OP_MINUS; break;
@@ -47,6 +55,8 @@ char *gen_tac(ASTNode *node) {
                     free(l); free(r); free(t);
                     return NULL;
             }
+
+            // Emit TAC instruction: t = l op r
             emit(opt, l, r, t);
             free(l);
             free(r);

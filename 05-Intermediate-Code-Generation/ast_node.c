@@ -1,8 +1,8 @@
 #include "ast_node.h"
 #include <stdlib.h>
 #include <string.h>
-#include <stdio.h>
 
+// Create a numeric AST node
 ASTNode *new_num_node(double val) {
     ASTNode *node = malloc(sizeof(ASTNode));
     node->type = NUM_NODE;
@@ -11,6 +11,7 @@ ASTNode *new_num_node(double val) {
     return node;
 }
 
+// Create an identifier AST node
 ASTNode *new_id_node(const char *name) {
     ASTNode *node = malloc(sizeof(ASTNode));
     node->type = ID_NODE;
@@ -20,6 +21,7 @@ ASTNode *new_id_node(const char *name) {
     return node;
 }
 
+// Create an operator AST node
 ASTNode *new_op_node(int op, ASTNode *l, ASTNode *r) {
     ASTNode *node = malloc(sizeof(ASTNode));
     node->type = OP_NODE;
@@ -29,8 +31,10 @@ ASTNode *new_op_node(int op, ASTNode *l, ASTNode *r) {
     return node;
 }
 
+// Forward declaration from symbol table
 double sym_lookup(const char *name);
 
+// Evaluate the value of an AST
 double eval_ast(ASTNode *node) {
     if (!node) return 0.0;
 
@@ -55,6 +59,7 @@ double eval_ast(ASTNode *node) {
     }
 }
 
+// Recursively free all nodes in AST
 void free_ast(ASTNode *node) {
     if (!node) return;
     free_ast(node->left);
