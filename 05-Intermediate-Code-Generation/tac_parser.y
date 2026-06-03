@@ -6,7 +6,6 @@
 
 void yyerror(const char *s);
 extern int yylex(void);
-char *gen_tac(ASTNode *node);
 %}
 
 // Ensure ASTNode is defined before token types (Bison 3.x standard)

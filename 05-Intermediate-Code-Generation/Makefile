@@ -35,3 +35,4 @@ clean:
 	rm -f *.o
 	rm -f lex.yy.c tac_parser.tab.c tac_parser.tab.h
 	rm -f tac_compiler
+	rm -rf *.dSYM

@@ -31,5 +31,6 @@ ASTNode *new_op_node(int op, ASTNode *l, ASTNode *r);
 double eval_ast(ASTNode *node);
 // Free memory of AST
 void free_ast(ASTNode *node);
-
+// Generate three-address code from AST
+char *gen_tac(ASTNode *node);
 #endif
