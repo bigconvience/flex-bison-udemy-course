@@ -1,0 +1,8 @@
+a=10
+b=20
+max(a,b)
+min(a,b)
+abs(-123.45)
+a+b*2
+abs(a-b)
+max(100,abs(-500))
